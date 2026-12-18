@@ -1,0 +1,1164 @@
+{
+  "version": 1,
+  "calendars": [
+    {
+      "code": "DFW",
+      "direction": "out",
+      "month": "2026-10",
+      "checked": "2026-10-14T03:15:32.683Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2026-10-14",
+          "priceDisplay": "$16"
+        },
+        {
+          "date": "2026-10-15",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-16",
+          "priceDisplay": "$198"
+        },
+        {
+          "date": "2026-10-17",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-18",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-10-19",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-20",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-10-21",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-10-22",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-23",
+          "priceDisplay": "$178"
+        },
+        {
+          "date": "2026-10-24",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-25",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-10-26",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-27",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-10-28",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-10-29",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-30",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-10-31",
+          "priceDisplay": "$95"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "out",
+      "month": "2026-11",
+      "checked": "2026-10-14T03:15:45.236Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2026-11-01",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-02",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-03",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-04",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-05",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-07",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-08",
+          "priceDisplay": "$178"
+        },
+        {
+          "date": "2026-11-09",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-10",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-11",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-12",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-13",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-14",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-15",
+          "priceDisplay": "$178"
+        },
+        {
+          "date": "2026-11-16",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-17",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-18",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-19",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-20",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-21",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-22",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-23",
+          "priceDisplay": "$153"
+        },
+        {
+          "date": "2026-11-24",
+          "priceDisplay": "$353"
+        },
+        {
+          "date": "2026-11-25",
+          "priceDisplay": "$195"
+        },
+        {
+          "date": "2026-11-26",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-30",
+          "priceDisplay": "$228"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "out",
+      "month": "2026-12",
+      "checked": "2026-10-14T03:16:03.917Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2026-12-01",
+          "priceDisplay": "$98"
+        },
+        {
+          "date": "2026-12-02",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-03",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-04",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-05",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-06",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-07",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-08",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-09",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-10",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-11",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-12",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-13",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-14",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-15",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-16",
+          "priceDisplay": "$93"
+        },
+        {
+          "date": "2026-12-17",
+          "priceDisplay": "$173"
+        },
+        {
+          "date": "2026-12-18",
+          "priceDisplay": "$273"
+        },
+        {
+          "date": "2026-12-19",
+          "priceDisplay": "$358"
+        },
+        {
+          "date": "2026-12-20",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-21",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-22",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-23",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-24",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-25",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-28",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-29",
+          "priceDisplay": "$358"
+        },
+        {
+          "date": "2026-12-30",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-31",
+          "priceDisplay": "$295"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "out",
+      "month": "2027-01",
+      "checked": "2026-10-14T03:16:09.290Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2027-01-01",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2027-01-02",
+          "priceDisplay": "$358"
+        },
+        {
+          "date": "2027-01-03",
+          "priceDisplay": "$258"
+        },
+        {
+          "date": "2027-01-04",
+          "priceDisplay": "$128"
+        },
+        {
+          "date": "2027-01-05",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-01-06",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-01-07",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-01-08",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-01-09",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-01-10",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-01-11",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-01-12",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-01-13",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-01-14",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-01-15",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-01-16",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-01-17",
+          "priceDisplay": "$115"
+        },
+        {
+          "date": "2027-01-18",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-01-19",
+          "priceDisplay": "$93"
+        },
+        {
+          "date": "2027-01-20",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-01-21",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-01-22",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-01-23",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-01-24",
+          "priceDisplay": "$178"
+        },
+        {
+          "date": "2027-01-25",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-01-26",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-01-27",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-01-28",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-01-29",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-01-30",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-01-31",
+          "priceDisplay": "$115"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "out",
+      "month": "2027-02",
+      "checked": "2026-10-14T03:16:14.175Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2027-02-01",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-02",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-03",
+          "priceDisplay": "$65"
+        },
+        {
+          "date": "2027-02-04",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-05",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-02-06",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-07",
+          "priceDisplay": "$115"
+        },
+        {
+          "date": "2027-02-08",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-09",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-10",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-11",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-02-12",
+          "priceDisplay": "$178"
+        },
+        {
+          "date": "2027-02-13",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-14",
+          "priceDisplay": "$193"
+        },
+        {
+          "date": "2027-02-15",
+          "priceDisplay": "$148"
+        },
+        {
+          "date": "2027-02-16",
+          "priceDisplay": "$98"
+        },
+        {
+          "date": "2027-02-17",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-18",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-19",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-02-20",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-21",
+          "priceDisplay": "$193"
+        },
+        {
+          "date": "2027-02-22",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-23",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-24",
+          "priceDisplay": "$49"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "out",
+      "month": "2027-03",
+      "checked": "2026-10-14T03:16:19.435Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2027-03-04",
+          "priceDisplay": "$153"
+        },
+        {
+          "date": "2027-03-05",
+          "priceDisplay": "$178"
+        },
+        {
+          "date": "2027-03-06",
+          "priceDisplay": "$153"
+        },
+        {
+          "date": "2027-03-08",
+          "priceDisplay": "$128"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "back",
+      "month": "2026-10",
+      "checked": "2026-10-14T03:19:02.763Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2026-10-14",
+          "priceDisplay": "$16"
+        },
+        {
+          "date": "2026-10-15",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-16",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-10-17",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-18",
+          "priceDisplay": "$198"
+        },
+        {
+          "date": "2026-10-19",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-20",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-10-21",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-10-22",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-23",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-10-24",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-25",
+          "priceDisplay": "$178"
+        },
+        {
+          "date": "2026-10-27",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-10-28",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-10-29",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-10-30",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-10-31",
+          "priceDisplay": "$79"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "back",
+      "month": "2026-11",
+      "checked": "2026-10-14T03:19:08.176Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2026-11-01",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-02",
+          "priceDisplay": "$158"
+        },
+        {
+          "date": "2026-11-03",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-04",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-05",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-06",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-07",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-08",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-10",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-11",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-12",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-13",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-14",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-15",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-16",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-17",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-18",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-11-19",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-20",
+          "priceDisplay": "$178"
+        },
+        {
+          "date": "2026-11-21",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-22",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-23",
+          "priceDisplay": "$158"
+        },
+        {
+          "date": "2026-11-24",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-11-25",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-11-26",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-11-27",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-11-29",
+          "priceDisplay": "$358"
+        },
+        {
+          "date": "2026-11-30",
+          "priceDisplay": "$228"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "back",
+      "month": "2027-02",
+      "checked": "2026-10-14T03:19:49.876Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2027-02-01",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-02",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-03",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-04",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-05",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-02-06",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-07",
+          "priceDisplay": "$115"
+        },
+        {
+          "date": "2027-02-08",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-09",
+          "priceDisplay": "$93"
+        },
+        {
+          "date": "2027-02-10",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-11",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-02-13",
+          "priceDisplay": "$153"
+        },
+        {
+          "date": "2027-02-14",
+          "priceDisplay": "$193"
+        },
+        {
+          "date": "2027-02-15",
+          "priceDisplay": "$148"
+        },
+        {
+          "date": "2027-02-16",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-17",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-18",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-19",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2027-02-20",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-21",
+          "priceDisplay": "$173"
+        },
+        {
+          "date": "2027-02-22",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2027-02-23",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-24",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-02-25",
+          "priceDisplay": "$153"
+        },
+        {
+          "date": "2027-02-26",
+          "priceDisplay": "$115"
+        },
+        {
+          "date": "2027-02-27",
+          "priceDisplay": "$153"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "back",
+      "month": "2027-03",
+      "checked": "2026-10-14T03:19:59.987Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2027-03-03",
+          "priceDisplay": "$98"
+        },
+        {
+          "date": "2027-03-04",
+          "priceDisplay": "$153"
+        },
+        {
+          "date": "2027-03-05",
+          "priceDisplay": "$198"
+        },
+        {
+          "date": "2027-03-06",
+          "priceDisplay": "$158"
+        },
+        {
+          "date": "2027-03-09",
+          "priceDisplay": "$93"
+        },
+        {
+          "date": "2027-03-10",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2027-03-24",
+          "priceDisplay": "$49"
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "back",
+      "month": "2026-12",
+      "checked": "2026-10-14T03:20:04.796Z",
+      "source": "https://booking.flyfrontier.com/Flight/Select",
+      "fareType": "GoWild",
+      "nonstopVerified": false,
+      "fares": [
+        {
+          "date": "2026-12-01",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-02",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-03",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-04",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-05",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-06",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-07",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-08",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-09",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-10",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-11",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-12",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-13",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-14",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-15",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-16",
+          "priceDisplay": "$49"
+        },
+        {
+          "date": "2026-12-17",
+          "priceDisplay": "$79"
+        },
+        {
+          "date": "2026-12-18",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-19",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-20",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-21",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-22",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-23",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-24",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-25",
+          "priceDisplay": "$99"
+        },
+        {
+          "date": "2026-12-26",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-27",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-28",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-29",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-30",
+          "priceDisplay": "$179"
+        },
+        {
+          "date": "2026-12-31",
+          "priceDisplay": "$179"
+        }
+      ]
+    }
+  ],
+  "flightDays": [
+    {
+      "code": "DFW",
+      "direction": "out",
+      "date": "2026-10-14",
+      "checked": "2026-10-14T03:17:17.027Z",
+      "flights": [
+        {
+          "code": "DFW",
+          "direction": "out",
+          "date": "2026-10-14",
+          "flight": "F91341",
+          "departure": "08:30",
+          "arrival": "11:17",
+          "arrivalDay": 0,
+          "priceDisplay": "$16",
+          "nonstop": true,
+          "checked": "2026-10-14T03:17:17.027Z",
+          "source": "https://booking.flyfrontier.com/Flight/Select",
+          "available": true
+        },
+        {
+          "code": "DFW",
+          "direction": "out",
+          "date": "2026-10-14",
+          "flight": "",
+          "departure": "12:37",
+          "arrival": "15:20",
+          "arrivalDay": 0,
+          "priceDisplay": "$16",
+          "nonstop": true,
+          "checked": "2026-10-14T03:17:17.027Z",
+          "source": "https://booking.flyfrontier.com/Flight/Select",
+          "available": true
+        }
+      ]
+    },
+    {
+      "code": "DFW",
+      "direction": "back",
+      "date": "2026-10-14",
+      "checked": "2026-10-14T03:18:55.761Z",
+      "flights": [
+        {
+          "code": "DFW",
+          "direction": "back",
+          "date": "2026-10-14",
+          "flight": "",
+          "departure": "16:25",
+          "arrival": "19:07",
+          "arrivalDay": 0,
+          "priceDisplay": "$16",
+          "nonstop": true,
+          "checked": "2026-10-14T03:18:55.761Z",
+          "source": "https://booking.flyfrontier.com/Flight/Select",
+          "available": true
+        },
+        {
+          "code": "DFW",
+          "direction": "back",
+          "date": "2026-10-14",
+          "flight": "",
+          "departure": "21:52",
+          "arrival": "00:26",
+          "arrivalDay": 1,
+          "priceDisplay": "$16",
+          "nonstop": true,
+          "checked": "2026-10-14T03:18:55.761Z",
+          "source": "https://booking.flyfrontier.com/Flight/Select",
+          "available": true
+        }
+      ]
+    }
+  ]
+}

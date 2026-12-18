@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Frontier nonstop route planning from ORD with monthly price overviews and selected-date GoWild fare checks.">
+  <title>ORD GoWild · Route workspace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#planner"><span class="mark" aria-hidden="true">↗</span><b>ORD GoWild</b></a>
+    <div class="header-path"><span>Workspace</span><span aria-hidden="true">/</span><b>Routes</b></div>
+    <nav aria-label="Workspace navigation">
+      <span class="environment-tag">Local workspace</span>
+      <a id="help-link" href="#guide">Help</a>
+      <a id="booking" target="_blank" rel="noopener">Search Frontier today</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="planner" class="workspace">
+      <aside class="route-sidebar" aria-label="Destinations">
+        <div class="aside-title"><h2>Nonstop routes</h2><span id="count">16 routes</span></div>
+        <label class="sr" for="search">Search destinations</label>
+        <input id="search" type="search" placeholder="Search city or airport…">
+        <div class="filters" aria-label="Route filters">
+          <button class="active" data-filter="all">All</button>
+          <button data-filter="domestic">Domestic</button>
+          <button data-filter="international">International</button>
+        </div>
+        <div id="routes" class="routes"></div>
+        <p class="source-note">16 Frontier destinations.<br><a href="https://www.flightsfrom.com/ORD/F9" target="_blank" rel="noopener">FlightsFrom route list</a><br>Checked Dec 10, 2026. Includes upcoming service; confirm your dates.</p>
+      </aside>
+
+      <div class="calendar-area">
+        <div class="workspace-title"><h1>Route planner</h1><span class="workspace-context">ORD origin <span aria-hidden="true">·</span> Frontier nonstop</span></div>
+        <div class="route-heading">
+          <div><div class="eyebrow">Selected destination</div><h2 id="destination"></h2><p id="route-detail"></p></div>
+          <button id="reset" class="quiet">Reset dates</button>
+        </div>
+
+        <section class="sync-bar" data-state="loading" aria-label="Data status">
+          <div class="sync-copy">
+            <div class="sync-label"><span class="status-dot" aria-hidden="true"></span><b>Frontier data</b><span class="sync-mode">Auto-refresh</span></div>
+            <span id="sync-status" role="status" aria-live="polite">Checking data service…</span>
+            <span id="sync-data-count"></span>
+          </div>
+          <div class="sync-actions">
+            <button id="refresh-frontier" class="primary" disabled>Refresh monthly prices</button>
+            <details class="sync-tools">
+              <summary class="quiet">Saved data</summary>
+              <div class="sync-tool-actions">
+                <span id="sync-provider-status"></span>
+                <label class="quiet import-label" tabindex="0">Import JSON<input id="data-file" type="file" accept=".json,application/json" hidden></label>
+                <button id="export-data" class="quiet">Export JSON</button>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <div class="tabs" role="group" aria-label="Calendar display">
+            <button id="frontier-tab" class="active">Price overview</button>
+            <button id="plan-tab">Pass dates</button>
+            <button id="seat-tab">Saved checks</button>
+          </div>
+          <label class="pass">Pass <select id="pass" aria-label="Pass"><option value="annual">2026–27 Annual</option><option value="winter">2026 Fall & Winter</option></select></label>
+        </div>
+        <div class="legend"><span><i class="eligible"></i>No blackout listed</span><span><i class="blocked"></i>Blackout</span><span><i class="unknown"></i>Rules unknown</span><span><i class="saved"></i>Saved check</span></div>
+        <p id="fare-coverage" class="fare-coverage"></p>
+        <div id="calendars" class="calendars"></div>
+        <p class="calendar-note">Overview prices may include regular fares or connections. Select a date for exact nonstop fares.</p>
+        <div id="summary" class="summary" aria-live="polite"></div>
+        <section id="flight-times" class="check-panel times-panel" aria-live="polite"></section>
+
+        <details class="notes-panel">
+          <summary>Manual seat checks <span>Record results from your own Frontier searches</span></summary>
+          <section class="check-panel">
+            <div class="panel-heading"><h3>Seat check log</h3><p>Saved in this browser. Times use each airport’s local zone.</p></div>
+            <form id="check-form">
+              <label>Direction<select id="check-direction" aria-label="Direction"><option value="out">ORD → destination</option><option value="back">Destination → ORD</option></select></label>
+              <label>Flight date<input id="check-date" type="date" aria-label="Flight date" required></label>
+              <label>GoWild result<select id="check-status" aria-label="GoWild result"><option value="available">Seat seen</option><option value="unavailable">No seat seen</option></select></label>
+              <label>Flight number<input id="check-flight" aria-label="Flight number" placeholder="F9 2792" maxlength="12" pattern="[A-Za-z0-9 ]{0,12}"></label>
+              <label>Departure · local<input id="check-departure" aria-label="Departure time" type="time"></label>
+              <label>Arrival · local<input id="check-arrival" aria-label="Arrival time" type="time"></label>
+              <label>Arrival day<select id="check-arrival-day" aria-label="Arrival day"><option value="0">Same day</option><option value="1">Next day (+1)</option><option value="2">Two days later (+2)</option></select></label>
+              <button type="submit" class="primary">Save check</button>
+            </form>
+            <div id="check-feedback" role="status"></div><div id="checks"></div>
+          </section>
+        </details>
+
+        <details id="guide" class="help-panel">
+          <summary>GoWild reference</summary>
+          <div class="guide-grid">
+            <article><h3>Booking window</h3><p>Standard domestic bookings open the day before departure; international bookings open 10 days before. Early bookings may carry a fee.</p></article>
+            <article><h3>Check both directions</h3><p>Return seats require a separate check. An available outbound flight does not confirm a return seat.</p></article>
+            <article><h3>Price and pass rules</h3><p>Bags, seats, and other extras may cost more. Confirm your pass dates, flight schedule, and current rules on Frontier.</p><a href="https://www.flyfrontier.com/deals/gowild-pass/" target="_blank" rel="noopener">Rules and blackout source ↗</a></article>
+          </div>
+        </details>
+        <footer><span>Independent planning tool · Not affiliated with Frontier</span><span>Rules checked Oct 13, 2026</span></footer>
+      </div>
+    </section>
+  </main>
+  <script src="frontier-data.js"></script><script src="schedules.js"></script><script src="data-core.js"></script><script src="data-sync.js"></script><script src="app.js"></script>
+</body>
+</html>
