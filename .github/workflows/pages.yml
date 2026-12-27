@@ -1,0 +1,48 @@
+name: ORD planner on Pages
+on:
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Check Frontier before publishing (otherwise use bundled data)
+        type: boolean
+        default: true
+  schedule:
+    - cron: '17 6 * * 1'
+      timezone: America/Chicago
+
+permissions:
+  contents: read
+concurrency:
+  group: gowild-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node pages-check.mjs
+      - if: github.event_name == 'schedule' || inputs.refresh
+        run: node build-pages.mjs --refresh
+      - if: github.event_name == 'workflow_dispatch' && !inputs.refresh
+        run: node build-pages.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
