@@ -371,8 +371,12 @@ footer a:hover { text-decoration: underline; }
             <div class="sync-label"><span class="status-dot" aria-hidden="true"></span><b>Frontier data</b><span class="sync-mode">Offline copy</span></div>
             <span id="sync-status" role="status" aria-live="polite">Loading saved data…</span>
             <span id="sync-data-count"></span>
+            <span id="view-result" role="status"></span>
+            <details><summary style="cursor:pointer">Request fresh Frontier data</summary>
+            <p>Copy <code id="view-id"></code> into the optional view field under <a href="https://github.com/djedrals/gowildORD/actions/workflows/pages.yml" target="_blank" rel="noopener">Run workflow</a> on GitHub. Requires write access. After deployment, select Refresh view.</p></details>
           </div>
           <div class="sync-actions">
+            <button class="quiet" id="load-view">Refresh view</button>
             
             <details class="sync-tools">
               <summary class="quiet">Saved data</summary>
@@ -493,6 +497,45 @@ window.addEventListener('DOMContentLoaded',()=>{
   const blob=new Blob([JSON.stringify(importedData,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='frontier-gowild-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
+ let current='',timer,version=0;
+ const feedback=document.getElementById('view-result');
+ async function loadView(){
+   clearTimeout(timer);
+   const id=++version;
+   const [code,outMonth,backMonth]=current.split(' ');
+   feedback.textContent='Checking published data for '+code+'…';
+   const results=await Promise.allSettled(['out','back'].map(async (direction,i)=>{
+     const month=i?backMonth:outMonth;
+     const res=await fetch('./'+code+'-'+direction+'-'+month+'.json',{cache:'no-store'});
+     if(!res.ok)throw Error('Snapshot unavailable');
+     const rows=GoWildData.validate(await res.json());
+     if(![...rows.calendars,...rows.flightDays].every(r=>r.code===code&&r.direction===direction&&(r.month||r.date.slice(0,7))===month))throw Error('Wrong snapshot');
+     return rows;
+   }));
+   if(id!==version)return;
+   const ok=results.filter(r=>r.status==='fulfilled');
+   try{
+     if(ok.length){
+       const next=ok.reduce((a,r)=>GoWildData.merge(a,r.value),GoWildData.empty());
+       const updated=acceptData(next,false);
+       if(updated.changed)render();
+       dataSummary();
+     }
+     feedback.textContent=ok.length===2?'Published data checked for both calendars.':ok.length?'One calendar updated. No published file for the other month.':'No published files for these months. Showing saved data.';
+   }catch{feedback.textContent='Could not load the update. Showing saved data.';}
+ }
+ function selectView(code,a,b){
+   const next=[code,a,b].join(' ');
+   if(next===current)return;
+   current=next;version++;clearTimeout(timer);
+   document.getElementById('view-id').textContent=current;
+   feedback.textContent='';
+   if(location.protocol==='https:')timer=setTimeout(loadView,350);
+ }
+ window.ensureMonthlyPrices=selectView;
+ document.getElementById('load-view').onclick=loadView;
+ selectView(selected.code,iso(months.out).slice(0,7),iso(months.back).slice(0,7));
+ window.addEventListener('focus',()=>{if(location.protocol==='https:')loadView()});
  dataSummary();dataStatus('Saved schedules only. Import a backup or check current fares on Frontier.');
 });</script><script>'use strict';
 const routes=[
@@ -583,7 +626,7 @@ function flightTimes(onlyDirection){
  }
  if(onlyDirection&&$(`flight-details-${onlyDirection}`))$(`flight-details-${onlyDirection}`).innerHTML=direction(onlyDirection,onlyDirection==='out'?out:back);
  else $('flight-times').innerHTML=`<div class="eyebrow">Selected dates</div><h3>Flight details</h3><p>Exact fares for one adult, one way. Regular excludes Discount Den. Times are local to each airport; bags and seats may cost extra.</p><div class="times-grid"><article id="flight-details-out">${direction('out',out)}</article><article id="flight-details-back">${direction('back',back)}</article></div>`;
- document.querySelectorAll('[data-snapshot]').forEach(b=>b.onclick=()=>{const dir=b.dataset.snapshot,d=parse(snapshot(dir).start);months[dir]=new Date(d.getFullYear(),d.getMonth(),1);render();});
+ document.querySelectorAll('[data-snapshot]').forEach(b=>b.onclick=()=>{const dir=b.dataset.snapshot,d=parse(snapshot(dir).start);movePlannerMonth(dir,new Date(d.getFullYear(),d.getMonth(),1));});
  document.querySelectorAll('[data-check-fares]').forEach(b=>b.onclick=()=>{const dir=b.dataset.checkFares,date=dir==='out'?out:back;if(date&&window.requestFlightDetails)window.requestFlightDetails(selected.code,dir,date);});
 }
 
@@ -604,7 +647,12 @@ if(!out){$('summary').innerHTML='<h3>No dates selected</h3><p>Select an outbound
 function leg(dir,date){const from=dir==='out'?'ORD':selected.code,to=dir==='out'?selected.code:'ORD';if(!date)return '<div><h3>Return date</h3><p>Select a date in the return calendar.</p></div>';const wd=windowDate(date),rec=getRecord(dir,date);return `<div><h3>${from} → ${to} · ${pretty(date)}</h3><p>${ruleLabel(date)}</p><p>Standard window: ${pretty(wd)} ${wd<=todayString?'(date reached; check seats)':''}</p>${rec?`<p>Your check: ${rec.status==='available'?'seat seen':'no seat seen'} · ${new Date(rec.checked).toLocaleString()}</p>${recordedTimes(rec)}`:''}<a class="primary" href="${escapeText(bookingUrl(dir,date))}" target="_blank" rel="noopener">Book ${dir==='out'?'outbound':'return'} on Frontier</a><p>Confirm nonstop and GoWild after signing in.</p></div>`;}
 $('summary').innerHTML=`${back?`<h3>${Math.round((parse(back)-parse(out))/86400000)} nights · ${selected.name}</h3>`:''}<div class="summary-grid">${leg('out',out)}${leg('back',back)}</div><p>Each link opens a separate one-way search for one adult. If Frontier resets the search, use the route and date above.</p>`;}
 function checks(){const current=records.filter(r=>r.code===selected.code).sort((a,b)=>b.checked.localeCompare(a.checked));$('checks').innerHTML=current.length?current.map((r,i)=>`<div class="check-row"><span><b>${r.direction==='out'?'ORD → '+r.code:r.code+' → ORD'}</b> · ${pretty(r.date)}<br>${r.status==='available'?'Seat seen':'No seat seen'} · ${new Date(r.checked).toLocaleString()} · Manual check${recordedTimes(r)}</span><button data-delete="${i}">Remove</button></div>`).join(''):'<p>No saved seat checks for this route.</p>';document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const r=current[Number(b.dataset.delete)];records=records.filter(x=>x!==r);persist();render();});}
-function renderCalendarViews(){$('calendars').innerHTML=calendar('out')+calendar('back');document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const dir=b.dataset.dir,m=months[dir];months[dir]=new Date(m.getFullYear(),m.getMonth()+Number(b.dataset.move),1);render();});document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{const d=b.dataset.date,dir=b.dataset.dir;if(dir==='out'){out=d;if(back&&back<out)back=null;if(months.back<new Date(parse(out).getFullYear(),parse(out).getMonth(),1))months.back=new Date(parse(out).getFullYear(),parse(out).getMonth(),1);}else{if(!out){$('check-feedback').textContent='Choose an outbound date first.';return;}back=d;}$('check-direction').value=dir;$('check-date').value=d;const saved=getRecord(dir,d);$('check-flight').value=saved?.flight||'';$('check-departure').value=saved?.departure||'';$('check-arrival').value=saved?.arrival||'';$('check-arrival-day').value=String(saved?.arrivalDay||0);render();if(window.requestFlightDetails)window.requestFlightDetails(selected.code,dir,d);});const coverage=['out','back'].map(dir=>{const snap=frontierMonth(dir,iso(months[dir]).slice(0,7));return `${dir==='out'?'Outbound':'Return'}: ${snap?'Frontier snapshot checked '+new Date(snap.checked).toLocaleString():'no Frontier snapshot for this month'}`;});$('fare-coverage').textContent=mode==='frontier'?coverage.join(' · ')+'. Overview may include connections. Regular and GoWild show the lowest nonstop fare at the last check.':'';}
+function movePlannerMonth(dir,month){
+ months[dir]=month;
+ if(dir==='out'&&months.back<months.out)months.back=new Date(months.out.getTime());
+ render();
+}
+function renderCalendarViews(){$('calendars').innerHTML=calendar('out')+calendar('back');document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const dir=b.dataset.dir,m=months[dir];movePlannerMonth(dir,new Date(m.getFullYear(),m.getMonth()+Number(b.dataset.move),1));});document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{const d=b.dataset.date,dir=b.dataset.dir;if(dir==='out'){out=d;if(back&&back<out)back=null;if(months.back<new Date(parse(out).getFullYear(),parse(out).getMonth(),1))months.back=new Date(parse(out).getFullYear(),parse(out).getMonth(),1);}else{if(!out){$('check-feedback').textContent='Choose an outbound date first.';return;}back=d;}$('check-direction').value=dir;$('check-date').value=d;const saved=getRecord(dir,d);$('check-flight').value=saved?.flight||'';$('check-departure').value=saved?.departure||'';$('check-arrival').value=saved?.arrival||'';$('check-arrival-day').value=String(saved?.arrivalDay||0);render();if(window.requestFlightDetails)window.requestFlightDetails(selected.code,dir,d);});const coverage=['out','back'].map(dir=>{const snap=frontierMonth(dir,iso(months[dir]).slice(0,7));return `${dir==='out'?'Outbound':'Return'}: ${snap?'Frontier snapshot checked '+new Date(snap.checked).toLocaleString():'no Frontier snapshot for this month'}`;});$('fare-coverage').textContent=mode==='frontier'?coverage.join(' · ')+'. Overview may include connections. Regular and GoWild show the lowest nonstop fare at the last check.':'';}
 
 function render(){routeList();$('destination').textContent=selected.name;$('route-detail').textContent=`ORD ↔ ${selected.code} · Frontier · ${selected.type==='international'?'International · 10-day standard window':'Domestic · day-before standard window'}${selected.code==='SJU'?' · Seasonal service':selected.code==='MSY'?' · Service starts Feb 4, 2027':''}`;renderCalendarViews();summary();flightTimes();checks();if(window.ensureMonthlyPrices)window.ensureMonthlyPrices(selected.code,iso(months.out).slice(0,7),iso(months.back).slice(0,7));}
 $('help-link').onclick=()=>{$('guide').open=true;};$('search').oninput=routeList;document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));routeList();});$('pass').onchange=render;$('reset').onclick=()=>{out=back=null;months.out=new Date(today.getFullYear(),today.getMonth(),1);months.back=new Date(today.getFullYear(),today.getMonth(),1);render();};

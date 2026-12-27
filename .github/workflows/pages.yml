@@ -1,7 +1,14 @@
 name: ORD planner on Pages
 on:
+  push:
+    branches: [main]
+    paths: ['docs/index.html']
   workflow_dispatch:
     inputs:
+      view:
+        description: "Optional selected view from the planner, e.g. ATL 2027-02 2027-03"
+        type: string
+        required: false
       refresh:
         description: Check Frontier before publishing (otherwise use bundled data)
         type: boolean
@@ -27,9 +34,13 @@ jobs:
         with:
           node-version: 24
       - run: node pages-check.mjs
-      - if: github.event_name == 'schedule' || inputs.refresh
+      - if: github.event_name == 'push'
+        run: node build-pages.mjs --republish
+      - if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.refresh || inputs.view != ''))
+        env:
+          PLANNER_VIEW: ${{ inputs.view }}
         run: node build-pages.mjs --refresh
-      - if: github.event_name == 'workflow_dispatch' && !inputs.refresh
+      - if: github.event_name == 'workflow_dispatch' && !inputs.refresh && inputs.view == ''
         run: node build-pages.mjs
       - uses: actions/upload-pages-artifact@v4
         with:

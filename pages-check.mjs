@@ -15,7 +15,7 @@ assert.equal(capture.calendars.length,64);
 assert.equal(render(html,null),html);
 const page=render(html,capture);
 assert(page.includes('Weekly snapshot')&&page.includes('2027-04-04'));
-assert(!/fetch\(|EventSource|\/api\//.test(page));
+assert(!/EventSource|\/api\//.test(page));
 const scripts=[...page.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length,5);
 for(const [,script] of scripts) new Script(script);
@@ -40,3 +40,18 @@ assert(updated.includes('Partial update')&&updated.includes('2/224 daily checks 
 assert.throws(()=>preserve(partial,'invalid','2027-03-29'));
 await assert.rejects(collect('2027-03-29',{async fetchCalendarWindow(){throw refusal}},async()=>{}),/Not acceptable/);
 console.log('Partial refresh and previous snapshot checks passed.');
+
+const focused=await collect('2027-01-30',mock,async()=>{},'MSY 2027-02 2027-03');
+assert.deepEqual(focused.calendars.map(c=>[c.code,c.direction,c.month]),[['MSY','out','2027-02'],['MSY','back','2027-03']]);
+assert.equal(focused.flightDays.length,56);
+assert.equal(focused.flightDays[0].date,'2027-02-04');
+await assert.rejects(collect('2027-01-30',mock,async()=>{},'INVALID 2027-02 2027-03'));
+const move=html.match(/function movePlannerMonth[\s\S]*?\n}/)[0];
+const months={out:new Date(2026,11,1),back:new Date(2026,11,1)};
+const change=new Script('('+move+')').runInNewContext({months,render(){}});
+change('out',new Date(2027,1,1));
+assert.equal(+months.back,+months.out);
+change('back',new Date(2027,3,1));
+change('out',new Date(2027,2,1));
+assert.equal(months.back.getMonth(),3);
+console.log('Selected months and return navigation passed.');
