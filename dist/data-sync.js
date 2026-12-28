@@ -119,6 +119,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     const status=statusResult.value;
     if(!status.provider||typeof status.provider.available!=='boolean')throw new Error('The data service did not provide a refresh status.');
     provider=status.provider;job=status.job||null;statusAvailable=true;
+    const storage=document.getElementById('sync-storage-notice'),storageNotice=status.storageNotice||'';if(storage.textContent!==storageNotice)storage.textContent=storageNotice;
     // Another tab may already have replaced this job with a newer one.
     if(request?.jobId&&job&&(request.jobId===job.id||Date.parse(job.startedAt)>request.startedAt))request.awaitingStatus=false;
    }else statusAvailable=false;

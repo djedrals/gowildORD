@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {randomUUID} from 'node:crypto';
-import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename,copyFile,constants} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
@@ -12,7 +12,16 @@ const codes=new Set(['ATL','BWI','CUN','DFW','DEN','FLL','RSW','IAH','LAS','LAX'
 let port=4180,origin=`http://127.0.0.1:${port}`;
 const statePath=path.join(root,'.local-data','frontier-captures.json'),limitsPath=path.join(root,'.local-data','frontier-limits.json');
 let state=core.empty(),revision=0,saveQueue=Promise.resolve(),job=null,retryAt=0,frontierQueue=Promise.resolve(),previousSearch=0;
-try{state=core.validate(JSON.parse(await readFile(statePath,'utf8')));}catch{}
+let storageNotice='',canSave=true;
+try{state=core.validate(JSON.parse(await readFile(statePath,'utf8')));}catch(error){
+ // A missing file is a first run. Anything else must be kept, never overwritten.
+ if(error.code!=='ENOENT'){
+  const backup=`frontier-captures.damaged-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;
+  try{await copyFile(statePath,path.join(root,'.local-data',backup),constants.COPYFILE_EXCL);storageNotice=`Your saved fares file could not be read. A copy was kept as .local-data/${backup}, and new checks are being saved to a fresh file.`;}
+  catch{canSave=false;storageNotice='Your saved fares file could not be read or backed up, so it was left unchanged. New checks will be lost when the planner stops.';}
+  console.warn(storageNotice);
+ }
+}
 try{const value=JSON.parse(await readFile(limitsPath,'utf8'));retryAt=Date.parse(value.retryAt)||0;}catch{}
 const clients=new Set(),dayPending=new Map();
 const provider={available:true,message:'Monthly refresh checks the Frontier price overview. Exact regular and GoWild fares are checked only when you select a date.'};
@@ -21,12 +30,12 @@ function push(kind='status'){for(const client of clients)client.write(`event: ${
 function progress(owner,message){if(job!==owner)return;owner.message=message;push();}
 async function persist(incoming,owner=null){
  const clean=core.validate(incoming);
- saveQueue=saveQueue.catch(()=>{}).then(async()=>{const next=core.merge(state,clean);await mkdir(path.dirname(statePath),{recursive:true});await writeFile(statePath+'.tmp',JSON.stringify(next));await rename(statePath+'.tmp',statePath);state=next;revision++;push('data');});
+ saveQueue=saveQueue.catch(()=>{}).then(async()=>{const next=core.merge(state,clean);if(canSave){await mkdir(path.dirname(statePath),{recursive:true});await writeFile(statePath+'.tmp',JSON.stringify(next));await rename(statePath+'.tmp',statePath);}state=next;revision++;push('data');});
  await saveQueue;if(owner)owner.results+=clean.calendars.length+clean.flightDays.length;
 }
 function pausedError(){const error=new Error('Frontier paused this check. Saved results are still shown.');error.status=429;error.retryAt=new Date(retryAt).toISOString();return error;}
 async function recordDenial(error){
- if(![403,406,429].includes(error.upstreamStatus))return;
+ if(!error.blocked&&![403,406,429].includes(error.upstreamStatus))return;
  retryAt=Date.now()+10*60*1000;
  await mkdir(path.dirname(limitsPath),{recursive:true});await writeFile(limitsPath,JSON.stringify({retryAt:new Date(retryAt).toISOString()}));push();
 }
@@ -104,7 +113,7 @@ const server=http.createServer(async(req,res)=>{
   if(!allowedOrigin(req.headers.origin)){send(res,403,{error:'Origin not allowed.'});return;}
   const url=new URL(req.url,origin);
   if(url.pathname==='/api/data'&&req.method==='GET'){send(res,200,{...state,revision});return;}
-  if(url.pathname==='/api/status'&&req.method==='GET'){send(res,200,{provider:{...provider,retryAt:retryAt>Date.now()?new Date(retryAt).toISOString():null},job});return;}
+  if(url.pathname==='/api/status'&&req.method==='GET'){send(res,200,{provider:{...provider,retryAt:retryAt>Date.now()?new Date(retryAt).toISOString():null},storageNotice,job});return;}
   if(url.pathname==='/api/events'&&req.method==='GET'){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache','Connection':'keep-alive'});res.write(`event: status\ndata: ${revision}\n\n`);clients.add(res);req.on('close',()=>clients.delete(res));return;}
   if(url.pathname==='/api/frontier/day'&&req.method==='POST'){
    const request=validateDay(await jsonBody(req));
@@ -122,7 +131,7 @@ const server=http.createServer(async(req,res)=>{
   const name=url.pathname==='/'?'index.html':decodeURIComponent(url.pathname).slice(1);
   const resolved=path.resolve(dist,name);if(!resolved.startsWith(dist+path.sep)){send(res,403,{error:'Not allowed.'});return;}
   const content=await readFile(resolved);const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.md':'text/plain','.zip':'application/zip'}[path.extname(resolved)]||'application/octet-stream';res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(content);
- }catch(error){send(res,error.status||(error.retryAt?429:error.code==='ENOENT'?404:error.upstreamStatus?502:400),{error:error.code==='ENOENT'?'Not found':error.message,...(retryAt>Date.now()?{retryAt:new Date(retryAt).toISOString()}:{} )});}
+ }catch(error){send(res,error.status||(error.retryAt?429:error.code==='ENOENT'?404:error.upstreamStatus||error.blocked?502:400),{error:error.code==='ENOENT'?'Not found':error.message,...(retryAt>Date.now()?{retryAt:new Date(retryAt).toISOString()}:{} )});}
 });
 const heartbeat=setInterval(()=>{for(const client of clients)client.write(': connected\n\n');},20000);heartbeat.unref();
 server.on('error',error=>{if(error.code==='EADDRINUSE'&&port<4189){port++;origin=`http://127.0.0.1:${port}`;server.listen(port,'127.0.0.1');}else{console.error(error.message);process.exitCode=1;}});

@@ -24,8 +24,9 @@ class AnonymousSession {
    let response;try{response=await fetch(url,{method,body,headers,redirect:'manual',signal:AbortSignal.timeout(30000)});}catch{throw new Error('Frontier could not be reached. Your saved results were kept.');}
    this.saveCookies(response,url);
    if([301,302,303,307,308].includes(response.status)){const location=response.headers.get('location');if(!location)throw new Error('Frontier returned an incomplete redirect.');await response.body?.cancel();url=new URL(location,url);if(response.status===303||([301,302].includes(response.status)&&method==='POST')){method='GET';body=undefined;}continue;}
-   const text=await response.text();if(!response.ok){const error=new Error(`Frontier returned HTTP ${response.status}. Your saved results were kept.`);error.upstreamStatus=response.status;throw error;}
-   if(url.pathname==='/Flight/Redirect'||/captcha-delivery\.com|<title>[^<]*(?:Access Denied|Robot|Captcha)/i.test(text))throw new Error('Frontier did not allow this search. Try the official Frontier search; your saved results were kept.');
+   const text=await response.text(),blocked=url.pathname==='/Flight/Redirect'||/captcha-delivery\.com|<title>[^<]*(?:Access Denied|Robot|Captcha)/i.test(text);
+   if(!response.ok){const error=new Error(`Frontier returned HTTP ${response.status}. Your saved results were kept.`);error.upstreamStatus=response.status;error.blocked=blocked;throw error;}
+   if(blocked){const error=new Error('Frontier did not allow this search. Try the official Frontier search; your saved results were kept.');error.blocked=true;throw error;}
    return {text,url:url.href,contentType:response.headers.get('content-type')||''};
   }
   throw new Error('Frontier redirected too many times. Your saved results were kept.');

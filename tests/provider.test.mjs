@@ -27,3 +27,11 @@ test('upstream denial preserves its status and is never automatically retried',a
  const original=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;return new Response('Request denied',{status:406});};
  try{await assert.rejects(availabilityCheck(),error=>error.upstreamStatus===406&&/saved results were kept/.test(error.message));assert.equal(calls,1);}finally{globalThis.fetch=original;}
 });
+test('captcha and access-denied pages are marked as blocks whatever their status',async()=>{
+ const original=globalThis.fetch;
+ try{for(const [body,status] of [['<title>Access Denied</title>',200],['<script src="https://geo.captcha-delivery.com/c.js"></script>',200],['<title>Captcha</title>',503]]){
+  globalThis.fetch=async()=>new Response(body,{status});await assert.rejects(availabilityCheck(),error=>error.blocked===true);
+ }
+ globalThis.fetch=async()=>new Response('Server error',{status:500});await assert.rejects(availabilityCheck(),error=>!error.blocked);
+ }finally{globalThis.fetch=original;}
+});
