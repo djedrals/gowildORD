@@ -70,12 +70,25 @@ test('a view containing only past months does not start an empty refresh job',as
  const env=await setup();env.run("months={out:new Date(2026,8,1),back:new Date(2026,8,1)};render();");await env.advance(1000);assert.equal(env.posts().length,0);
 });
 
-test('an active job keeps only the latest pending route and month view',async()=>{
+test('an active job for another view does not hold up the open calendar',async()=>{
  const env=await setup();await env.advance(350);assert.equal(env.posts().length,1);
- env.run("selected=routes.find(route=>route.code==='DEN');months.out=new Date(2026,10,1);render();");await env.advance(400);
- env.run("selected=routes.find(route=>route.code==='LAS');months.back=new Date(2026,11,1);render();");await env.advance(400);assert.equal(env.posts().length,1);
- await env.complete();await env.advance(350);
- assert.deepEqual(env.payloads(),[{code:'DFW',outboundMonth:'2026-10',returnMonth:'2026-10'},{code:'LAS',outboundMonth:'2026-11',returnMonth:'2026-12'}]);
+ env.run("selected=routes.find(route=>route.code==='DEN');render();");await env.advance(100);
+ env.run("selected=routes.find(route=>route.code==='LAS');months.back=new Date(2026,11,1);render();");await env.advance(350);
+ assert.deepEqual(env.payloads(),[{code:'DFW',outboundMonth:'2026-10',returnMonth:'2026-10'},{code:'LAS',outboundMonth:'2026-10',returnMonth:'2026-12'}]);
+ await env.notify();await env.advance(1000);assert.equal(env.posts().length,2);
+});
+
+test('an active job for the same view is not started again',async()=>{
+ const request={code:'DFW',outboundMonth:'2026-10',returnMonth:'2026-10'};
+ const env=await setup({statusJob:{id:'other-tab',state:'running',message:'Loading',request}});await env.advance(1000);assert.equal(env.posts().length,0);
+});
+
+test('the calendar used last is requested first',async()=>{
+ const env=await setup({fresh:true});await env.advance(1000);
+ env.run("movePlannerMonth('back',new Date(2026,10,1));");await env.advance(350);
+ assert.deepEqual(env.payloads(),[{code:'DFW',outboundMonth:'2026-10',returnMonth:'2026-11',first:'back'}]);
+ await env.complete();env.run("movePlannerMonth('out',new Date(2026,10,1));");await env.advance(350);
+ assert.equal(env.payloads()[1].first,undefined);
 });
 
 test('manual refresh consumes a pending automatic refresh for the same view',async()=>{

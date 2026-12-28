@@ -7,7 +7,7 @@ import path from 'node:path';
 
 // Run the production bridge against local provider doubles. No upstream
 // network requests are made, and all captures live in a temporary folder.
-test('calendar overviews and selected-day fare checks stay separate', {timeout:40000}, async t=>{
+test('calendar overviews and selected-day fare checks stay separate', {timeout:60000}, async t=>{
  const source=new URL('../',import.meta.url),directory=await mkdtemp(path.join(tmpdir(),'ord-click-flow-'));
  let child;
  t.after(async()=>{if(child&&child.exitCode===null){child.kill('SIGTERM');await new Promise(resolve=>child.once('exit',resolve));}await rm(directory,{recursive:true,force:true});});
@@ -25,7 +25,7 @@ test('calendar overviews and selected-day fare checks stay separate', {timeout:4
  const logger=`import {appendFile} from 'node:fs/promises';\nconst call=async(type,args)=>appendFile(${JSON.stringify(log)},JSON.stringify({type,args})+'\\n');\n`;
  await writeFile(path.join(directory,'frontier-provider.mjs'),logger+`
 export function daysInMonth(month,today){const dates=[];const d=new Date(month+'-01T12:00:00Z');while(d.toISOString().slice(0,7)===month){const day=d.toISOString().slice(0,10);if(day>=today)dates.push(day);d.setUTCDate(d.getUTCDate()+1);}return dates;}
-export async function fetchCalendarWindow(code,direction,begin,end){await call('calendar',{code,direction,begin,end});return [{date:begin,priceDisplay:'$79',available:true}];}
+export async function fetchCalendarWindow(code,direction,begin,end){await call('calendar',{code,direction,begin,end});await new Promise(resolve=>setTimeout(resolve,300));return [{date:begin,priceDisplay:'$79',available:true}];}
 export async function fetchFlightDay(code,direction,date){await call('day',{code,direction,date});await new Promise(resolve=>setTimeout(resolve,80));if(code==='DEN'){const error=new Error('Frontier returned HTTP 403. Your saved results were kept.');error.upstreamStatus=403;throw error;}const checked=new Date().toISOString();return {code,direction,date,checked,flights:[{flight:'F91341',departure:'08:30',arrival:'11:17',arrivalDay:0,priceDisplay:'$15.41',regularPriceDisplay:'$163.98',available:true,nonstop:true}]};}
 `);
  let output='';
@@ -56,6 +56,17 @@ export async function fetchFlightDay(code,direction,date){await call('day',{code
   do{await new Promise(resolve=>setTimeout(resolve,20));status=await (await request('/api/status')).json();}while(['queued','running'].includes(status.job.state)&&Date.now()<deadline);
   assert.equal(status.job.state,'completed');assert.equal(status.job.results,0);assert.equal(status.job.reused,2);assert.equal((await calls()).length,count);
  });
+ await t.test('switching calendars mid-refresh loads the open view next and drops the rest of the old one',async()=>{
+  const count=(await calls()).length,next=new Date(month+'-01T12:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);const nextMonth=next.toISOString().slice(0,7);
+  assert.equal((await post('/api/frontier/refresh',{...payload,first:'sideways'})).status,400);
+  assert.equal((await post('/api/frontier/refresh',{code:'LAS',outboundMonth:month,returnMonth:month})).status,202);
+  const started=Date.now()+10000;while((await calls()).length===count&&Date.now()<started)await new Promise(resolve=>setTimeout(resolve,20));
+  const open=await post('/api/frontier/refresh',{code:'LAS',outboundMonth:month,returnMonth:nextMonth,first:'back'});assert.equal(open.status,202);
+  const {jobId}=await open.json(),deadline=Date.now()+15000;let status;
+  do{await new Promise(resolve=>setTimeout(resolve,30));status=await (await request('/api/status')).json();}while(['queued','running'].includes(status.job.state)&&Date.now()<deadline);
+  assert.equal(status.job.id,jobId);assert.equal(status.job.state,'completed');assert.equal(status.job.results,1);assert.equal(status.job.reused,1);
+  assert.deepEqual((await calls()).slice(count).map(x=>[x.args.code,x.args.direction,x.args.begin.slice(0,7)]),[['LAS','out',month],['LAS','back',nextMonth]]);
+ });
  await t.test('one selected date is deduped and reused; another day is not prefetched',async()=>{
   const selected={code:'DFW',direction:'out',date:today};
   const replies=await Promise.all([post('/api/frontier/day',selected),post('/api/frontier/day',selected)]);
@@ -67,7 +78,7 @@ export async function fetchFlightDay(code,direction,date){await call('day',{code
   const denied=await post('/api/frontier/day',{code:'DEN',direction:'out',date:today});assert.equal(denied.status,502);
   const failure=await denied.json();assert.match(failure.error,/403/);assert.ok(Date.parse(failure.retryAt)>Date.now());
   const count=(await calls()).length,paused=await post('/api/frontier/day',{code:'DEN',direction:'out',date:today});assert.equal(paused.status,429);assert.equal((await calls()).length,count);
-  const data=await (await request('/api/data')).json();assert.equal(data.calendars.length,2);assert.equal(data.flightDays.length,1);assert.equal(data.flightDays[0].code,'DFW');
+  const data=await (await request('/api/data')).json();assert.equal(data.calendars.length,4);assert.equal(data.flightDays.length,1);assert.equal(data.flightDays[0].code,'DFW');
   const cached=await (await post('/api/frontier/day',{code:'DFW',direction:'out',date:today})).json();assert.equal(cached.cached,true);assert.equal((await calls()).length,count);
   const status=await (await request('/api/status')).json();assert.ok(Date.parse(status.provider.retryAt)>Date.now());
  });

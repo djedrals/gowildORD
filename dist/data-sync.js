@@ -27,6 +27,8 @@ window.addEventListener('DOMContentLoaded',()=>{
  const failedStates=new Set(['failed','error','cancelled']);
  const viewKey=view=>`${view.code}:${view.outboundMonth}:${view.returnMonth}`;
  const currentView=()=>({code:selected.code,outboundMonth:iso(months.out).slice(0,7),returnMonth:iso(months.back).slice(0,7)});
+ // A running check for another view must not hold up the calendar that is open.
+ const blocksView=view=>busyStates.has(job?.state)&&(!job.request||viewKey(job.request)===viewKey(view));
  function recentCalendar(direction,month,code){
   if(month<todayString.slice(0,7))return true;
   const checked=Date.parse(importedCalendar(code,direction,month)?.checked),age=Date.now()-checked;
@@ -44,7 +46,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  function maybeAutoRefresh(){
   if(!pendingView||autoTimer!==null||submitting||request?.awaitingStatus||!statusAvailable||connectionError)return;
   if(Date.parse(provider.retryAt||'')>Date.now()||provider.available!==true){pendingView=null;return;}
-  if(busyStates.has(job?.state))return;
+  if(blocksView(pendingView))return;
   if(pendingView.waitForChange&&(job?.id||'')===pendingView.waitAfterJobId)return;
   const view=pendingView;pendingView=null;
   if(viewKey(view)!==viewKey(currentView()))return;
@@ -90,7 +92,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(requestError){dataStatus(`Refresh failed: ${requestError} Saved snapshots are still shown.`,'error');return;}
   if(connectionError){dataStatus(`${connectionError} Saved snapshots are still shown.`,'offline');return;}
   if(submitting||request?.awaitingStatus){dataStatus('Loading Frontier monthly price overviews…','loading');return;}
-  if(pendingView){dataStatus(busyStates.has(job?.state)?'Finishing the current check; your selected route and months will refresh next.':'Monthly prices will refresh automatically for your selected route and months.','loading');return;}
+  if(pendingView){dataStatus(busyStates.has(job?.state)?'Your open calendar will refresh next.':'Monthly prices will refresh automatically for your selected route and months.','loading');return;}
   if(busyStates.has(job?.state)){dataStatus(job.message||'Loading Frontier monthly price overviews…','loading');return;}
   if(notice){dataStatus(notice);return;}
   if(failedStates.has(job?.state)){dataStatus(`Refresh failed: ${job.error||job.message||'Frontier did not return verified data.'} Saved snapshots are still shown.`,'error');return;}
@@ -117,7 +119,9 @@ window.addEventListener('DOMContentLoaded',()=>{
     const status=statusResult.value;
     if(!status.provider||typeof status.provider.available!=='boolean')throw new Error('The data service did not provide a refresh status.');
     provider=status.provider;job=status.job||null;statusAvailable=true;
-    if(request&&job&&request.jobId===job.id)request.awaitingStatus=false;
+    const storage=document.getElementById('sync-storage-notice'),storageNotice=status.storageNotice||'';if(storage.textContent!==storageNotice)storage.textContent=storageNotice;
+    // Another tab may already have replaced this job with a newer one.
+    if(request?.jobId&&job&&(request.jobId===job.id||Date.parse(job.startedAt)>request.startedAt))request.awaitingStatus=false;
    }else statusAvailable=false;
    if(dataResult.status==='fulfilled'){
     const accepted=acceptData(dataResult.value,false);
@@ -174,7 +178,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   const {code,outboundMonth,returnMonth}=view;
   const before=new Map();for(const type of ['calendars','flightDays'])for(const row of importedData[type])before.set(rowKey(row,type),row.checked);
   request={code,months:{out:outboundMonth,back:returnMonth},before,startedAt:Date.now(),newData:false,cachedData:false,jobId:null,awaitingStatus:true};
-  const payload={code,outboundMonth,returnMonth};
+  // Outbound loads first unless the return calendar was the last one used.
+  const payload={code,outboundMonth,returnMonth,...(activeCalendar==='back'?{first:'back'}:{})};
   paintStatus();
   try{
    const result=await jsonRequest('/api/frontier/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
