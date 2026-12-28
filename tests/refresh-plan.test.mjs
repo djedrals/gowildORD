@@ -20,3 +20,7 @@ test('exact-day cache excludes stale and future timestamps and accepts checked e
  assert.equal(isRecent({checked:new Date(now+1000).toISOString()},now),false);
  assert.equal(isRecent({checked:'bad'},now),false);
 });
+test('the calendar in use is planned first',()=>{
+ const plan=makeRefreshPlan({...request,first:'back'},{calendars:[],flightDays:[]},'2026-10-13',now);
+ assert.deepEqual(plan.calendars.map(x=>x.direction),['back','out']);
+});

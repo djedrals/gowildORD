@@ -18,7 +18,7 @@ const clients=new Set(),dayPending=new Map();
 const provider={available:true,message:'Monthly refresh checks the Frontier price overview. Exact regular and GoWild fares are checked only when you select a date.'};
 const send=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
 function push(kind='status'){for(const client of clients)client.write(`event: ${kind}\ndata: ${revision}\n\n`);}
-function progress(message){job.message=message;push();}
+function progress(owner,message){if(job!==owner)return;owner.message=message;push();}
 async function persist(incoming,owner=null){
  const clean=core.validate(incoming);
  saveQueue=saveQueue.catch(()=>{}).then(async()=>{const next=core.merge(state,clean);await mkdir(path.dirname(statePath),{recursive:true});await writeFile(statePath+'.tmp',JSON.stringify(next));await rename(statePath+'.tmp',statePath);state=next;revision++;push('data');});
@@ -30,27 +30,44 @@ async function recordDenial(error){
  retryAt=Date.now()+10*60*1000;
  await mkdir(path.dirname(limitsPath),{recursive:true});await writeFile(limitsPath,JSON.stringify({retryAt:new Date(retryAt).toISOString()}));push();
 }
-function checkFrontier(operation){
+function checkFrontier(operation,needed=()=>true){
  const run=frontierQueue.catch(()=>{}).then(async()=>{
+  if(!needed())return;
   if(retryAt>Date.now())throw pausedError();
   const gap=3000-(Date.now()-previousSearch);if(gap>0)await new Promise(resolve=>setTimeout(resolve,gap));
+  if(!needed())return;
   if(retryAt>Date.now())throw pausedError();
   try{return await operation();}catch(error){await recordDenial(error);throw error;}finally{previousSearch=Date.now();}
  });
  frontierQueue=run;return run;
 }
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-async function runRefresh(request){
- const owner=job;owner.state='running';progress('Preparing both monthly price calendars…');
- const plan=makeRefreshPlan(request,state,today());owner.reused=plan.reused;owner.total=plan.calendars.length;
+const viewKey=view=>`${view.code}:${view.outboundMonth}:${view.returnMonth}`;
+const savedCalendar=item=>state.calendars.find(x=>x.code===item.code&&x.direction===item.direction&&x.month===item.month);
+async function runRefresh(owner){
+ // A newer view replaces `job`. The replaced run keeps any result already on
+ // its way, then stops, so the calendar that is open now goes next.
+ const current=()=>job===owner;
+ if(!current())return;
+ owner.state='running';progress(owner,'Preparing both monthly price calendars…');
  try{
+  const plan=makeRefreshPlan(owner.request,state,today());owner.reused=plan.reused;owner.total=plan.calendars.length;
   for(const item of plan.calendars){
-   progress(`Loading ${item.direction==='out'?'outbound':'return'} monthly price overview…`);
-   const fares=await checkFrontier(()=>fetchCalendarWindow(item.code,item.direction,item.begin,item.end));
-   await persist({version:1,calendars:[{code:item.code,direction:item.direction,month:item.month,checked:new Date().toISOString(),source:'https://booking.flyfrontier.com/Flight/Select',fareType:'Overview',searchFareType:'GoWild',nonstopVerified:false,fares}],flightDays:[]},owner);
+   if(!current())break;
+   progress(owner,`Loading ${item.direction==='out'?'outbound':'return'} monthly price overview…`);
+   await checkFrontier(async()=>{
+    const fares=await fetchCalendarWindow(item.code,item.direction,item.begin,item.end);
+    // Save before releasing the queue so an overlapping view can reuse it.
+    await persist({version:1,calendars:[{code:item.code,direction:item.direction,month:item.month,checked:new Date().toISOString(),source:'https://booking.flyfrontier.com/Flight/Select',fareType:'Overview',searchFareType:'GoWild',nonstopVerified:false,fares}],flightDays:[]},owner);
+   },()=>{
+    if(!current())return false;
+    if(isRecent(savedCalendar(item))){owner.reused++;return false;}
+    return true;
+   });
   }
-  owner.state='completed';progress(owner.results?`Monthly price overview updated. Select a date to check exact fares.`:'Recent monthly price overviews are already loaded.');
- }catch(error){owner.state='failed';owner.error=error.message;progress(retryAt>Date.now()?'Frontier paused this check. Saved monthly prices were kept.':error.message);}
+  if(!current()){owner.state='superseded';return;}
+  owner.state='completed';progress(owner,owner.results?`Monthly price overview updated. Select a date to check exact fares.`:'Recent monthly price overviews are already loaded.');
+ }catch(error){owner.state='failed';owner.error=error.message;progress(owner,retryAt>Date.now()?'Frontier paused this check. Saved monthly prices were kept.':error.message);}
  finally{owner.finishedAt=new Date().toISOString();push();}
 }
 function validateCode(value){if(!codes.has(value))throw new Error('Choose a listed ORD nonstop destination.');}
@@ -59,7 +76,7 @@ function validateMonth(value){
  if(typeof value!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(value))throw new Error('Choose a valid calendar month.');
  const date=new Date(value+'-01T12:00:00Z');if(date<start||date>end)throw new Error('Checks support the current month and the next twelve months.');
 }
-function validateRequest(data){validateCode(data?.code);validateMonth(data.outboundMonth);validateMonth(data.returnMonth);return {code:data.code,outboundMonth:data.outboundMonth,returnMonth:data.returnMonth};}
+function validateRequest(data){validateCode(data?.code);validateMonth(data.outboundMonth);validateMonth(data.returnMonth);if(data.first!==undefined&&!['out','back'].includes(data.first))throw new Error('Choose a valid calendar to refresh first.');return {code:data.code,outboundMonth:data.outboundMonth,returnMonth:data.returnMonth,first:data.first||'out'};}
 function validateDay(data){
  validateCode(data?.code);
  if(!['out','back'].includes(data.direction)||typeof data.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.date))throw new Error('Choose a valid flight date and direction.');
@@ -95,10 +112,10 @@ const server=http.createServer(async(req,res)=>{
   }
   if(url.pathname==='/api/frontier/refresh'&&req.method==='POST'){
    const request=validateRequest(await jsonBody(req));
-   if(job&&['queued','running'].includes(job.state)){send(res,409,{error:'A monthly price refresh is already running.'});return;}
+   if(job&&['queued','running'].includes(job.state)&&viewKey(job.request)===viewKey(request)){send(res,409,{error:'A monthly price refresh is already running.'});return;}
    if(retryAt>Date.now())throw pausedError();
    job={id:randomUUID(),state:'queued',message:'Preparing monthly price calendars…',results:0,startedAt:new Date().toISOString(),request};
-   send(res,202,{jobId:job.id});push();setImmediate(()=>runRefresh(request));return;
+   const owner=job;send(res,202,{jobId:owner.id});push();setImmediate(()=>runRefresh(owner));return;
   }
   if(url.pathname.startsWith('/api/')){send(res,404,{error:'Endpoint not found.'});return;}
   if(req.method!=='GET'){send(res,405,{error:'Method not supported.'});return;}
